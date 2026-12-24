@@ -405,7 +405,7 @@ class Design:
 
     def g_ae(d):
         "The a gives up its tail; its bowl runs into the back of the e."
-        g = d.g_a(); xs = 26 + 218*d.w; e = d.g_e(); g.c = [c for i, c in enumerate(g.c) if i != 1]
+        g = d.g_a(); xs = 26 + 218*d.w; e = d.g_e(); g.c = [c for i, c in enumerate(g.c) if i != 1]; g.c[0] = tr(g.c[0], lambda x, y: (x, 95 if y == 60 else y))                  # the stem stops where the bowl meets it
         e.move(xs - 30 - d.v(2, 6)); g.c += e.c; X = d.X
         g.add(path(K(xs+4, X*.30), K(xs+d.s, X*.30), K(xs+d.s, X*.72), K(xs+4, X*.72)))
         return g.fit(26, 20)
@@ -418,7 +418,7 @@ class Design:
         g.add(d.limb(*A), d.dserif(A, 0, 56, 60), d.bar(x, x+s, 0, C), d.bar(top-h-60, x+10, C-d.sh, C), d.bar(A[2]*y/C+h*.5, x+10, y, y+d.h), d.bar(x-60, x+10, 0, d.sh))
         g.add(d.arm(x+20, W-14, C, -1, d.v(104, 146), 112), d.arm(x+20, W+4, 0, 1, d.v(118, 166), 126), d.midarm(x+20, W-d.v(60, 84), C*.525, d.v(52, 70))); return g.fit(4, 16)
     def g_OE(d):
-        g = Glyph(); C, s = d.C, d.S; x = d.v(300, 236); W = x + d.v(330, 380)
+        g = Glyph(); C, s = d.C, d.S; x = d.v(312, 278); W = x + d.v(330, 372)
         a, b = d.half(0, x+20, 0, C, d.R, x*.46); f = lambda q, y: (x+s-q, y); g.add(tr(a, f)).cut(tr(b, f)); g.add(d.bar(x, x+s, 0, C))
         g.add(d.arm(x+20, W-14, C, -1, d.v(104, 146), 112), d.arm(x+20, W+4, 0, 1, d.v(118, 166), 126), d.midarm(x+20, W-d.v(60, 84), C*.525, d.v(52, 70))); return g.fit(36, 16)
     def g_germandbls(d):
@@ -446,7 +446,7 @@ class Design:
     def g_Euro(d): g = d.g_C(); a = g.adv; h = d.h*1.1; g.add(d.bar(2, 330, d.C*.54, d.C*.54+h), d.bar(2, 306, d.C*.41, d.C*.41+h)); g.adv = a; return g
     def g_sterling(d):
         g = Glyph(); T, o, h, b, s = d.C*.965, d.o, d.h, d.b, d.S*.9; x = 100; W = d.v(400, 386)
-        g.add(path(K(x, 6), K(x+s, 6), S(x+s, T*.70, 90, .6), S(x+s+92, T+o-h-3, 0, .60), *d.term(W-b-8, T-d.v(118, 128), 'R'), S(x+s+78, T+o, 180, .60), S(x, T*.68, 270, .60)), d.bar(20, x+s+130, T*.46, T*.46+h*1.1), d.arm(0, W+8, 0, 1, d.v(118, 150), 120), d.bar(0, W-110, 0, h*1.3)); return g.fit(26, 18)
+        g.add(path(K(x, 6), K(x+s, 6), S(x+s, T*.70, 90, .6), S(x+s+92, T+o-h-3, 0, .60), *d.term(W-b-8, T-d.v(118, 128), 'R'), S(x+s+78, T+o, 180, .60), S(x, T*.68, 270, .60)), d.bar(20, x+s+130, T*.46, T*.46+h*1.1), d.arm(0, W+8, 0, 1, d.v(118, 150), 120)); return g.fit(26, 18)
     def g_copyright(d):
         g = Glyph(); a, b = d.ring(0, 700, -10, 690, d.h*1.15, d.h, 0); g.add(a).cut(b); c = d.g_c(); q = d.v(.62, .64); m = c.box(); g.c += [tr(z, lambda x, y: (350+(x-(m[0]+m[2])/2)*q, 340+(y-d.X/2)*q)) for z in c.c]; return g.fit(36, 36)
     def g_space(d): g = Glyph(); g.adv = d.v(236, 214); return g

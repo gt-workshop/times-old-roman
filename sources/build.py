@@ -84,8 +84,8 @@ def kern_pairs(gl):
         for b in R:
             m, near = gap(a, b); t = ref['ll'] if a in lo and b in lo else ref['uu'] if a in up and b in up else ref['x']
             k = (t-m)*(.62 if a in lo and b in lo else .78)
-            if near < cap: k = max(k, (40 if 'quote' in a or 'quote' in b else 26)-near)          # keep the ink apart
-            k = min(max(k, -120), 34)
+            if near < cap: k = min(max(k, (72 if 'quote' in a or 'quote' in b else 26)-near), 90)          # keep the ink apart
+            k = max(k, -120)
             if a in lo and b in lo and abs(k) < 9 or abs(k) < 6: k = 0
             out[a, b] = round(k*U)
     return out
