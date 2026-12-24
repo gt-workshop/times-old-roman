@@ -472,7 +472,7 @@ Design.names = NAMES
 # ---- accented letters: base letter plus a mark ------------------------------
 import unicodedata
 MARKS = {'\u0301':'acute', '\u0300':'grave', '\u0302':'circ', '\u0308':'diere', '\u0303':'tilde', '\u0304':'macron', '\u0306':'breve', '\u030a':'ring', '\u030c':'caron', '\u0327':'cedil', '\u0326':'commab'}
-LETTERS = 'ÁÀÂÄÃÅĀĂÉÈÊËĒĔĚÍÌÎÏĪĬÓÒÔÖÕŌŎÚÙÛÜŪŬŮÝŸȲÑŃŇÇĆČȘȚŚŠŽŹÆŒ'
+LETTERS = 'ÁÀÂÄÃÅĀĂÉÈÊËĒĔĚÍÌÎÏĪĬÓÒÔÖÕŌŎÚÙÛÜŪŬŮÝŸȲÑŃŇÇĆČȘȚŚŠŽŹẼĨŨ'
 ACCENTED = ''.join(sorted(set(c for c in LETTERS + LETTERS.lower() if len(unicodedata.normalize('NFD', c)) == 2)))
 CENTRE = dict(a=(182, 178), c=(196, 184), e=(202, 194), g=(0, 0), r=(150, 140), s=(182, 176), n=(222, 208), o=(251, 231), u=(208, 196), y=(204, 192), z=(192, 184), A=(258, 230), C=(366, 290), E=(192, 220), I=(106, 111),
               N=(300, 246), O=(366, 298), S=(224, 226), U=(292, 252), Y=(268, 238), Z=(262, 240), T=(264, 252), t=(128, 122))

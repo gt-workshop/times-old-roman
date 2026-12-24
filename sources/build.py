@@ -100,7 +100,7 @@ def kern_fea(ks):
     cl = classes(None); use = [p for p in ks[0] if any(k[p] for k in ks)]; res = []
     g = lambda n: '[' + ' '.join(cl[n]) + ']' if len(cl.get(n, [])) > 1 else n
     names = sorted({n for p in use for n in p}); defs = ''.join(f'@K_{n} = {g(n) if g(n)[0]=="[" else "["+n+"]"};\n' for n in names)
-    for k in ks: res.append('languagesystem DFLT dflt; languagesystem latn dflt;\n' + defs + 'table GDEF { GlyphClassDef , , [drop cap], ; } GDEF;\nfeature kern {\n  lookupflag IgnoreMarks;\n' + ''.join(f'  pos @K_{a} @K_{b} {k[a, b]};\n' for a, b in use) + '} kern;\n')
+    for k in ks: res.append('languagesystem DFLT dflt; languagesystem latn dflt;\n' + defs + 'table GDEF { GlyphClassDef , , [drop cap hmute], ; } GDEF;\nfeature kern {\n  lookupflag IgnoreMarks;\n' + ''.join(f'  pos @K_{a} @K_{b} {k[a, b]};\n' for a, b in use) + '} kern;\n')
     return res
 
 def master(gl, fea, t, extra):
