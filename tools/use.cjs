@@ -1,5 +1,5 @@
 // use.cjs [url]   use the page as a person would: the opening run, typing, the button, the keyboard, copying
-const {chromium}=require('/Users/kevinliu/repos/Prototemplate/node_modules/playwright-core');
+const {chromium}=require('playwright-core');
 (async()=>{const b=await chromium.launch();try{await Promise.all([[1440,900],[390,844]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h}}),url=process.argv[2]||'http://127.0.0.1:4173/',say=(...a)=>console.log(w,...a);p.on('pageerror',e=>say('ERROR',e.message));
 await p.addInitScript(()=>{window.__cls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__cls+=e.value}).observe({type:'layout-shift',buffered:true});window.__f=[];let q=0;requestAnimationFrame(function f(t){if(q)window.__f.push(t-q);q=t;requestAnimationFrame(f)})});
 await p.goto(url);await p.waitForSelector('#tree.ready');say('starts at',await p.inputValue('#year'));await p.waitForTimeout(4000);say('after 4 s',await p.inputValue('#year'));await p.waitForTimeout(5600);say('ends at',await p.inputValue('#year'));

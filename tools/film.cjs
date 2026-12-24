@@ -1,3 +1,3 @@
 // film.cjs outdir   the opening run as 240 stills
-const {chromium}=require('/Users/kevinliu/repos/Prototemplate/node_modules/playwright-core'),fs=require('fs');
+const {chromium}=require('playwright-core'),fs=require('fs');
 (async()=>{const o=process.argv[2];fs.mkdirSync(o,{recursive:true});const b=await chromium.launch();try{await Promise.all([0,1,2,3].map(async w=>{const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});await p.goto('http://127.0.0.1:4173/');await p.waitForSelector('#tree.ready');for(let i=w;i<240;i+=4){await p.evaluate(y=>{slider.value=year=y;draw()},Math.round(1+1999*i/239));await p.screenshot({path:`${o}/${String(i).padStart(3,'0')}.jpg`,quality:92,type:'jpeg'})}}))}finally{await b.close()}})();

@@ -69,6 +69,8 @@ python3 -m venv .venv && .venv/bin/pip install fonttools brotli uharfbuzz skia-p
 
 `site/index.html` is the demo page. It has no dependencies and no word list.
 
+The browser checks in `tools/*.cjs` need `npm install --no-save playwright-core` and a Playwright Chromium.
+
 ## License
 
 The font is under the SIL Open Font License 1.1, in `OFL.txt`. Times New Roman is a trademark of The Monotype Corporation. This project is not connected to Monotype.
