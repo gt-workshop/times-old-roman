@@ -170,4 +170,4 @@ def install(font, only=None):
             sr = ot.FeatureTableSubstitutionRecord(); sr.FeatureIndex = i; fe = ot.Feature(); fe.FeatureParams = None; fe.LookupListIndex = on(t, start); fe.LookupCount = len(fe.LookupListIndex); sr.Feature = fe; fs.SubstitutionRecord.append(sr)
         fs.SubstitutionCount = len(fs.SubstitutionRecord); rec = ot.FeatureVariationRecord(); rec.ConditionSet, rec.FeatureTableSubstitution = cs, fs; fv.FeatureVariationRecord.append(rec); start = d
     fv.FeatureVariationCount = len(fv.FeatureVariationRecord); gs.FeatureVariations = fv; gs.Version = 0x00010001
-    return idx
+    return dates

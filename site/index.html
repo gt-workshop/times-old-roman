@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Times Old Roman</title>
+<meta name="description" content="A serif typeface with a year axis. Type a Latin word, and the font wears it down into Portuguese, Spanish, French, Italian and Romanian.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="TimesOldRoman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="probe.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Times Old Roman"; src: url("TimesOldRoman.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: Probe; src: url("probe.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+html { color: #111; background: #fff; font: 20px/1.45 "Times Old Roman", "Times New Roman", serif; -webkit-text-size-adjust: 100%; text-rendering: geometricPrecision; }
+body { --pad: clamp(18px, 3.2vw, 56px); --y: 2000; --ink: color-mix(in oklch, #111 calc((var(--y) - 1) / 19.99 * 1%), #d2230f); }
+a, button { color: inherit; font: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+#stage { position: relative; height: 100svh; min-height: 520px; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+header { padding: 22px var(--pad) 0; }
+h1 { font-size: 1.2rem; font-weight: 400; line-height: 1.2; }
+
+#tree { position: relative; list-style: none; padding: 0; margin: 0 var(--pad); color: var(--ink); }
+#tree span { position: absolute; left: 50%; top: 50%; white-space: pre; line-height: 1; transform: translate(-50%, -50%) translate(calc(var(--x) * 1px), calc(var(--at) * 1px)) scale(var(--by, 1)); }
+#tree .word { font-size: 200px; font-variation-settings: "YEAR" var(--y); -webkit-text-stroke: .07em #fff; paint-order: stroke fill; }
+#tree .name { --by: 1; z-index: 1; color: #111; -webkit-text-stroke: 6px #fff; paint-order: stroke fill; }
+#tree .same, #tree:not(.ready) { visibility: hidden; }
+
+#time { position: relative; margin: 0 var(--pad); height: 92px; color: var(--ink); }
+#line, #ticks i { position: absolute; background: currentColor; }
+#line { inset: 60px 0 auto; height: 2px; }
+#ticks i { top: 50px; width: 2px; height: 22px; margin-left: -1px; }
+#now { position: absolute; left: 0; top: 0; will-change: transform; }
+#now output { position: absolute; bottom: -38px; left: 0; font-size: 2rem; line-height: 1; transform: translateX(var(--shift, -50%)); }
+#now::after { content: ""; position: absolute; left: -13px; top: 47px; width: 26px; height: 26px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+#year { -webkit-appearance: none; appearance: none; position: absolute; inset: 0 -14px; width: calc(100% + 28px); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+#year::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 92px; }
+#year::-moz-range-thumb { border: 0; width: 28px; height: 92px; }
+#time:has(#year:focus-visible) { outline: 2px solid; outline-offset: 10px; }
+
+#latin { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: baseline; padding: 6px var(--pad) 30px; }
+#latin input { font: inherit; font-size: 1.6rem; line-height: 1.2; width: 9em; margin-left: .35em; padding: 2px 0; border: 0; border-bottom: 2px solid; border-radius: 0; background: none; color: inherit; }
+#latin input:focus { outline: 0; border-bottom-color: #d2230f; }
+button, .button { border: 0; padding: 9px 16px 10px; background: #111; color: #fff; cursor: pointer; text-decoration: none; line-height: 1.2; }
+button:hover, .button:hover { background: #d2230f; }
+
+section + section { padding: clamp(56px, 8vw, 120px) var(--pad) 0; }
+.old { font-variation-settings: "YEAR" 1; color: #d2230f; font-feature-settings: "locl" 0; }
+.abc { font-size: calc(var(--fit) * 1vw); line-height: 1.08; white-space: nowrap; }
+.read { max-width: 34em; margin-top: 1.1em; font-size: clamp(20px, 1.9vw, 27px); }
+pre { overflow-x: auto; margin: 1.6em 0; font: 15px/1.6 ui-monospace, Menlo, monospace; }
+#use { padding-bottom: clamp(64px, 9vw, 130px); }
+@media (max-width: 700px) { #tree .name { font-size: 17px; } }
+</style>
+</head>
+<body>
+<main>
+<section id="stage">
+  <header><h1>Times Old Roman</h1></header>
+  <ul id="tree">
+    <li><span class="word" lang="pt">noctem</span><span class="name">Portuguese</span></li>
+    <li><span class="word" lang="es">noctem</span><span class="name">Spanish</span></li>
+    <li><span class="word" lang="fr">noctem</span><span class="name">French</span></li>
+    <li><span class="word" lang="it">noctem</span><span class="name">Italian</span></li>
+    <li><span class="word" lang="ro">noctem</span><span class="name">Romanian</span></li>
+  </ul>
+  <div>
+    <div id="time">
+      <div id="line"></div><div id="ticks"></div>
+      <div id="now"><output for="year">2000</output></div>
+      <input id="year" type="range" min="1" max="2000" value="2000" aria-label="Year">
+    </div>
+    <form id="latin"><label>Latin<input id="text" value="noctem" lang="la" maxlength="22" spellcheck="false" autocomplete="off" autocapitalize="none" enterkeyhint="done"></label><button>Another Word</button></form>
+  </div>
+</section>
+
+<section>
+  <p class="abc old" style="--fit:6.6">ABCDEFGHIKLMNOPQRSTVXYZ</p>
+  <p class="abc" style="--fit:7.5">AaBbCcDdEeFfGgHhIiJjKkLlMm</p>
+  <p class="abc" style="--fit:7.35">NnOoPpQqRrSsTtUuVvWwXxYyZz</p>
+  <p class="abc" style="--fit:7.9">0123456789 æœßçñșțãĕū &amp;?!£€</p>
+  <p class="read">Times New Roman was drawn in 1932 for a newspaper. Times Old Roman is a new drawing with the same structure. It has the same upright stance, bracketed serifs and strong contrast. The sharp joins and the narrow, tall lowercase come from newer serifs such as Instrument Serif. No outline is copied from either face.</p>
+  <p class="read">The year changes the drawing too. At year 1 the strokes are more even and the letters are wider. The red comes from minium, the pigment that Romans painted into carved letters.</p>
+</section>
+
+<section id="use">
+  <p class="read">The page only ever contains the Latin word. The font reads the language and the year, applies the sound changes that had happened by then, and draws the result. Copy a word above and you get Latin.</p>
+  <pre><code>@font-face { font-family: "Times Old Roman"; src: url("TimesOldRoman.woff2"); }
+
+&lt;p lang="fr" style='font-family: "Times Old Roman"; font-variation-settings: "YEAR" 1080'&gt;noctem&lt;/p&gt;</code></pre>
+  <p class="read">Type the accusative, such as noctem for nox, because most modern words come from it. Type a hyphen after a vowel to make it long. Set the language to English and it is an ordinary serif.</p>
+  <p class="read">The rules were written against 200 words. On 126 other words they give the exact modern spelling in 285 of 445 cases. The dates are approximate.</p>
+  <p class="read"><a class="button" href="TimesOldRoman.ttf" download>Download the Font</a></p>
+</section>
+</main>
+<script>
+const DATES = [1, 60, 80, 100, 150, 200, 250, 300, 310, 320, 330, 340, 350, 360, 370, 400, 420, 430, 440, 450, 460, 480, 500, 520, 540, 550, 570, 600, 650, 680, 700, 710, 750, 780, 800, 850, 900, 930, 950, 960, 980, 1000, 1050, 1080, 1100, 1120, 1150, 1160, 1200, 1250, 1300, 1350, 1400, 1500, 1550, 1700, 1726, 1740, 1815, 1900]; // written by sources/build.py
+const WORDS = 'noctem aquam oculum lūnam caballum pontem folia vīneam octō clāvem flōrem auriculam terram dentem lactem hospitem linguam bracchium caelum pugnum plicāre petram lēgem'.split(' ');
+const $ = s => document.querySelector(s), rows = [...document.querySelectorAll('#tree li')], langs = rows.map(r => r.children[0].lang);
+const slider = $('#year'), text = $('#text'), tree = $('#tree'), now = $('#now'), out = now.firstElementChild, still = matchMedia('(prefers-reduced-motion: reduce)');
+// Where each language sits, west to east and north to south, as shares of the width and height. A narrow screen stacks them.
+const WIDE = [[.12, .86], [.31, .57], [.41, .13], [.66, .6], [.87, .3]], TALL = [[.15, .85], [.3, .66], [.42, .09], [.6, .47], [.85, .28]];
+let apart = {}, widths = [], room = [], widest = 5, year = 2000, box = [0, 0, 0], playing = 0;
+
+// The font is the only source. Probe holds the same rules, but every letter and every pair has a width of its own, so equal widths mean equal words.
+function measure() {
+  const probe = document.createElement('div'), last = DATES.map((d, i) => (DATES[i + 1] || 2001) - 1);
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;width:0;height:0;overflow:hidden;contain:strict';
+  const at = font => DATES.map(y => langs.map(l => { const s = document.createElement('span'); s.lang = l; s.style.cssText = `position:absolute;font:${font};font-variation-settings:"YEAR" ${y}`; s.textContent = text.value; return probe.appendChild(s); }));
+  const drawn = at('1000px "Times Old Roman"'), asked = at('100px Probe'); document.body.append(probe);
+  const width = rows => rows.map(r => r.map(s => s.getBoundingClientRect().width)), a = width(drawn), word = width(asked); probe.remove();
+  const differ = (x, y) => Math.abs(x - y) > .05;
+  widest = Math.max(1, ...a.flat()) / 1000; widths = a.at(-1).map(x => x / 1000); room = langs.map((_, i) => Math.max(...a.map((r, k) => DATES[k] < 400 ? 0 : r[i])) / 1000);
+  langs.forEach((_, i) => langs.forEach((_, j) => apart[[i, j]] = DATES.flatMap((d, k) => differ(word[k][i], word[k][j]) ? [[d, last[k]]] : [])));
+  $('#ticks').innerHTML = DATES.flatMap((d, k) => k && word[k].some((x, i) => differ(x, word[k - 1][i])) ? `<i style="left:${(d - 1) / 19.99}%"></i>` : []).join('');
+}
+const ease = x => x * x * (3 - 2 * x);
+// A language stands at the average of the places of every language that still has the same word.
+function draw() {
+  const [W, H, slot, line] = box, narrow = W < 700, place = narrow ? TALL : WIDE;
+  const same = langs.map((_, i) => langs.map((_, j) => { let d = 160; for (const [a, b] of apart[[i, j]]) d = Math.min(d, year < a ? a - year : year > b ? year - b : 0); return ease(d / 160); }));
+  const split = 1 - (same.flat().reduce((a, b) => a + b) - 5) / 20, big = Math.min(W / widest, H * .62), small = Math.min(H * (narrow ? .155 : .27), W * (narrow ? .62 : .3) / Math.max(...widths));
+  const spot = langs.map((_, i) => [0, 1].map(k => same[i].reduce((a, s, j) => a + s * place[j][k], 0) / same[i].reduce((a, b) => a + b) * box[k]));
+  let size = big * Math.min(1, small / big) ** split ** .6;
+  const free = size;
+  for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) if (same[i][j] < .999) size = Math.min(size, free + (1 - same[i][j]) ** 2 * (Math.min(free, Math.max(Math.abs(spot[i][0] - spot[j][0]) / ((room[i] + room[j]) / 2 + .15), Math.abs(spot[i][1] - spot[j][1]) / (narrow ? .9 : 1.25)) / (1 - same[i][j])) - free));
+  document.body.style.setProperty('--y', year); tree.style.setProperty('--by', (size / 200).toFixed(4));
+  rows.forEach((r, i) => {
+    const all = same[i].reduce((a, b) => a + b), half = room[i] * size / 2 * split;
+    const x = Math.max(half, Math.min(W - half, spot[i][0] * split + W / 2 * (1 - split))) - W / 2, y = spot[i][1] * split + H * .46 * (1 - split) - H / 2;
+    const rank = same[i].reduce((a, s, j) => a + (j < i ? s : j > i ? -s : 0), 0) / 2, under = y + size * .58 + slot * .45, [word, name] = r.children;
+    word.style.setProperty('--x', x.toFixed(2)); word.style.setProperty('--at', y.toFixed(2)); word.classList.toggle('same', same[i].some((s, j) => j < i && s > .998));
+    name.style.opacity = same[i].reduce((a, s) => a * Math.abs(2 * s - 1) ** 3, 1).toFixed(3); name.style.setProperty('--x', (x + (narrow ? 0 : rank * slot * 4.6)).toFixed(2)); name.style.setProperty('--at', (under + (narrow ? (rank + (all - 1) / 2) * slot : 0)).toFixed(2));
+  });
+  const f = (year - 1) / 1999; now.style.transform = `translateX(${f * line}px)`; out.style.setProperty('--shift', `${-100 * f}%`); out.textContent = year;
+}
+function size() { box = [tree.clientWidth, tree.clientHeight, parseFloat(getComputedStyle(rows[0].children[1]).fontSize) * 1.25, $('#line').offsetWidth]; draw(); }
+function setWord(w) { text.value = w; rows.forEach(r => r.children[0].textContent = w || ' '); measure(); draw(); }
+function stop() { cancelAnimationFrame(playing); playing = 0; }
+function play() { const t0 = performance.now(); stop(); playing = requestAnimationFrame(function step(t) { const f = Math.min(1, Math.max(0, t - t0 - 900) / 8000); slider.value = year = Math.round(1 + 1999 * f); draw(); if (f < 1) playing = requestAnimationFrame(step); }); }
+
+slider.addEventListener('input', () => { stop(); year = +slider.value; draw(); });
+addEventListener('pointerdown', stop); addEventListener('keydown', stop);
+text.addEventListener('input', () => { stop(); setWord(text.value.replace(/([aeiouyAEIOUY])-/g, '$1\u0304').normalize('NFC')); });
+$('#latin').addEventListener('submit', e => { e.preventDefault(); setWord(WORDS[(WORDS.indexOf(text.value) + 1) % WORDS.length]); });
+Promise.all(['20px "Times Old Roman"', '20px Probe'].map(f => document.fonts.load(f))).then(() => { measure(); if (!still.matches && scrollY < 50) { slider.value = year = 1; play(); } tree.classList.add('ready'); new ResizeObserver(size).observe(tree); });
+</script>
+</body>
+</html>

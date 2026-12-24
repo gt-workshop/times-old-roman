@@ -1,5 +1,5 @@
 """Build TimesOldRoman[YEAR].ttf: two masters, optical kerning, then the sound-change engine."""
-import os, sys, math, string
+import io, os, random, re, sys, math, shutil, string
 sys.path.insert(0, os.path.dirname(__file__))
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -123,8 +123,28 @@ def variable(extra=()):
         s = SourceDescriptor(); s.font = master(g, f, t, list(extra)); s.location = {'Year': 1 if t == 0 else 2000}; s.name = f'm{t}'; s.familyName = 'Times Old Roman'; doc.addSource(s)
     vf, _, _ = varLib.build(doc); return vf
 
+def probe(vf):
+    "The same rules with no drawings and a telling width for every glyph, so the page can ask whether two languages show the same word."
+    from fontTools.ttLib.tables._g_l_y_f import Glyph as Empty
+    b = io.BytesIO(); vf.save(b); b.seek(0); f = TTFont(b); names = f.getGlyphOrder(); rnd = random.Random(1); silent = {'drop', 'cap', 'hmute'}
+    for t in ('gvar', 'HVAR', 'MVAR', 'GPOS', 'STAT', 'avar'):
+        if t in f: del f[t]
+    f['GDEF'].table.VarStore = None
+    for n in names: f['glyf'][n] = Empty(); f['hmtx'][n] = (0 if n in silent else rnd.randrange(2000, 32000), 0)
+    f['glyf']['.notdef'] = vf['glyf']['.notdef']                                         # browsers refuse a font with nothing drawn at all
+    sets = [[] for _ in range(29)]; plain = [n for n in names if len(n) == 1]; rest = [n for n in names if len(n) > 1 and n not in silent and n != '.notdef']
+    for i, n in enumerate(sorted(plain, key=lambda n: ('eaonirtsmlducpvghfbqjxzykw'.find(n.lower()), n))): sets['eaonirtsmlducpvghfbqjxzykw'.find(n.lower())].append(n)
+    for i, n in enumerate(rest): sets[i % 29].append(n)
+    addOpenTypeFeaturesFromString(f, ''.join(f'@P{i} = [{" ".join(x)}];\n' for i, x in enumerate(sets)) + 'feature kern {\n  lookupflag IgnoreMarks;\n'      # order counts: omne is not omen
+        + ''.join(f'  pos @P{i} @P{j} {rnd.randrange(-900, 900)};\n' for i in range(29) for j in range(29)) + '} kern;\n', tables=['GPOS'])
+    f.flavor = 'woff2'; return f
+
 if __name__ == '__main__':
     import engine
-    vf = variable(engine.INTERNAL); engine.install(vf)
+    vf = variable(engine.INTERNAL); dates = engine.install(vf)
     os.makedirs(f'{ROOT}/fonts', exist_ok=True); p = f'{ROOT}/fonts/TimesOldRoman[YEAR]'; vf.save(p + '.ttf'); vf.flavor = 'woff2'; vf.save(p + '.woff2')
     print(len(vf.getGlyphOrder()), 'glyphs', os.path.getsize(p + '.ttf')//1024, 'KB ttf', os.path.getsize(p + '.woff2')//1024, 'KB woff2')
+    for ext in ('ttf', 'woff2'): shutil.copy(f'{p}.{ext}', f'{ROOT}/site/TimesOldRoman.{ext}')
+    probe(vf).save(f'{ROOT}/site/probe.woff2')
+    page = f'{ROOT}/site/index.html'; text = open(page, encoding='utf-8').read()
+    open(page, 'w', encoding='utf-8').write(re.sub(r'const DATES = \[.*?\]', f'const DATES = {[1, *dates]}', text))
