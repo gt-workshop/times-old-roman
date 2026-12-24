@@ -1,0 +1,2 @@
+const {chromium}=require('/Users/kevinliu/repos/Prototemplate/node_modules/playwright-core'),path=require('path');
+(async()=>{const b=await chromium.launch(); await Promise.all(process.argv.slice(2).map(async a=>{const [f,w='1600']=a.split('@'); const p=await b.newPage({viewport:{width:+w,height:300},deviceScaleFactor:1.25}); await p.goto('file://'+path.resolve(f)); await p.evaluate(()=>document.fonts.ready); await p.screenshot({path:f.replace(/html$/,'png'),fullPage:true});})); await b.close();})();
